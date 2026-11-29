@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>도전! 한국사 퀴즈 탐험</title>
+  <style>
+    :root {
+      --bg: #f6f2e9;
+      --card: #ffffff;
+      --ink: #22252a;
+      --muted: #666c75;
+      --primary: #1f4e78;
+      --primary-light: #e8f0f8;
+      --accent: #c84b31;
+      --gold: #d49a2a;
+      --ok: #2e7d32;
+      --ok-bg: #eaf5ec;
+      --bad: #c62828;
+      --bad-bg: #fdecec;
+      --border: #e2dacb;
+      --shadow: 0 10px 28px rgba(34, 37, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: radial-gradient(circle at top right, #efe6d5 0%, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 14px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #1b3f61 0%, #2b6291 100%);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .score-pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .screen {
+      padding: 22px 20px 26px;
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-hero {
+      text-align: center;
+      padding: 10px 4px 18px;
+    }
+
+    .intro-emoji {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+
+    .intro-hero h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+
+    .intro-hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 18px 0 10px;
+    }
+
+    .era-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .era-btn {
+      border: 1.5px solid var(--border);
+      background: #fcfaf5;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .era-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .era-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(31, 78, 120, 0.12);
+    }
+
+    .era-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .era-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 20px;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: #173d5f;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      margin-top: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Quiz screen */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .era-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .combo-tag {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #ece5d8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #3d85c6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      letter-spacing: -0.3px;
+      word-break: keep-all;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      text-align: left;
+      background: #fcfaf5;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.45;
+      font-family: inherit;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      word-break: keep-all;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f4f8fc;
+    }
+
+    .opt-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e9e2d3;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #1b5e20;
+      font-weight: 600;
+    }
+
+    .opt-btn.correct .opt-num {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .opt-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: #8e1c1c;
+    }
+
+    .opt-btn.wrong .opt-num {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .explain-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: #f8f6f0;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .explain-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .explain-status {
+      font-weight: 800;
+      margin-bottom: 5px;
+      font-size: 14.5px;
+    }
+
+    .explain-status.ok { color: var(--ok); }
+    .explain-status.bad { color: var(--bad); }
+
+    /* Result screen */
+    .result-card {
+      text-align: center;
+      padding: 12px 6px 16px;
+    }
+
+    .result-badge {
+      font-size: 52px;
+      margin-bottom: 6px;
+    }
+
+    .result-rank {
+      display: inline-block;
+      background: #fdf3dc;
+      color: #9a6b10;
+      border: 1px solid #f0d798;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .result-score {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+
+    .result-msg {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin: 6px 0 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+
+    .stat-box {
+      background: #fcfaf5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .wrong-list {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .wrong-item {
+      background: #fff8f8;
+      border: 1px solid #f3d2d2;
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .wrong-q {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .wrong-a {
+      color: var(--ok);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .wrong-exp {
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">📜</div>
+        <div>
+          <h1>도전! 한국사 퀴즈 탐험</h1>
+          <p>중학생 눈높이 핵심 한국사 20제</p>
+        </div>
+      </div>
+      <div class="score-pill" id="scorePill">0점</div>
+    </div>
+
+    <!-- 시작 화면 -->
+    <section class="screen active" id="startScreen">
+      <div class="intro-hero">
+        <div class="intro-emoji">🏯</div>
+        <h2>오늘의 한국사 실력은 몇 점?</h2>
+        <p>구석기 시대부터 대한민국 현대사까지!<br />원하는 시대를 고르거나 전체 도전에 나서 보세요.</p>
+      </div>
+
+      <div class="section-label">출제 범위 고르기</div>
+      <div class="era-grid" id="eraGrid">
+        <button class="era-btn selected" data-era="all">
+          <span class="era-title">✨ 전체 시대 랜덤 (10문제)</span>
+          <span class="era-sub">전 시대에서 골고루 출제</span>
+        </button>
+        <button class="era-btn" data-era="ancient">
+          <span class="era-title">🏺 선사·고조선·삼국·남북국</span>
+          <span class="era-sub">핵심 6문제 집중 풀기</span>
+        </button>
+        <button class="era-btn" data-era="goryeo">
+          <span class="era-title">🪷 고려 시대</span>
+          <span class="era-sub">핵심 4문제 집중 풀기</span>
+        </button>
+        <button class="era-btn" data-era="joseon">
+          <span class="era-title">👑 조선 시대</span>
+          <span class="era-sub">핵심 5문제 집중 풀기</span>
+        </button>
+        <button class="era-btn" data-era="modern" style="grid-column: span 2;">
+          <span class="era-title">🇰🇷 개항기·일제강점기·현대</span>
+          <span class="era-sub">핵심 5문제 집중 풀기</span>
+        </button>
+      </div>
+
+      <button class="primary-btn" id="startBtn">퀴즈 시작하기</button>
+    </section>
+
+    <!-- 퀴즈 화면 -->
+    <section class="screen" id="quizScreen">
+      <div class="quiz-meta">
+        <span class="era-tag" id="eraTag">고조선</span>
+        <span class="combo-tag" id="comboTag"></span>
+        <span id="qCounter">1 / 10</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="question-box" id="questionText">문제 텍스트</div>
+      <div class="options" id="optionsWrap"></div>
+
+      <div class="explain-box" id="explainBox">
+        <div class="explain-status" id="explainStatus"></div>
+        <div id="explainText"></div>
+      </div>
+
+      <button class="primary-btn" id="nextBtn" style="display:none;">다음 문제</button>
+    </section>
+
+    <!-- 결과 화면 -->
+    <section class="screen" id="resultScreen">
+      <div class="result-card">
+        <div class="result-badge" id="resultBadge">🏆</div>
+        <div class="result-rank" id="resultRank">명예 사관</div>
+        <div class="result-score" id="resultScore">100점</div>
+        <p class="result-msg" id="resultMsg"></p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="statCorrect">0</div>
+          <div class="stat-label">맞힌 문제</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statWrong">0</div>
+          <div class="stat-label">틀린 문제</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statCombo">0</div>
+          <div class="stat-label">최고 연속 정답</div>
+        </div>
+      </div>
+
+      <div class="wrong-list" id="wrongList"></div>
+
+      <button class="primary-btn" id="retryBtn">같은 범위 다시 풀기</button>
+      <button class="secondary-btn" id="homeBtn">처음 화면으로</button>
+    </section>
+  </div>
+
+  <script>
+    const QUIZ_BANK = [
+      // 선사·고조선·삼국·남북국 (6)
+      {
+        era: "ancient",
+        eraLabel: "선사 시대",
+        q: "구석기 시대의 대표적인 뗀석기로, 사냥이나 가죽 손질 등 여러 용도로 사용된 도구는 무엇일까요?",
+        options: ["주먹도끼", "빗살무늬 토기", "반달돌칼", "비파형 동검"],
+        answer: 0,
+        explain: "주먹도끼는 구석기 시대의 대표적인 뗀석기입니다. 빗살무늬 토기와 반달돌칼은 신석기·청동기 시대, 비파형 동검은 청동기 시대의 유물이에요."
+      },
+      {
+        era: "ancient",
+        eraLabel: "고조선",
+        q: "고조선의 사회 모습을 엿볼 수 있는 '8조법'에 대한 설명으로 옳은 것은?",
+        options: [
+          "사유 재산과 계급이 존재했음을 알 수 있다.",
+          "모든 백성이 신분 구분 없이 평등했다.",
+          "불교의 영향을 받아 자비 정신을 강조했다.",
+          "화폐 대신 조개껍데기만 사용하도록 정했다."
+        ],
+        answer: 0,
+        explain: "도둑질한 자는 노비로 삼거나 50만 전을 내게 했다는 조항을 통해 고조선 사회에 사유 재산, 화폐, 그리고 계급이 있었음을 알 수 있습니다."
+      },
+      {
+        era: "ancient",
+        eraLabel: "삼국 시대",
+        q: "다음 중 백제의 뛰어난 금속 공예 기술을 보여 주는 대표적인 문화유산은?",
+        options: ["백제 금동대향로", "경주 첨성대", "천마총 금관", "무용총 수렵도"],
+        answer: 0,
+        explain: "충남 부여 능산리 절터에서 발견된 백제 금동대향로는 백제의 섬세한 공예 기술과 도교·불교 사상이 함께 담긴 걸작입니다."
+      },
+      {
+        era: "ancient",
+        eraLabel: "삼국 통일",
+        q: "신라가 백제와 고구려를 멸망시킨 뒤, 한반도 전체를 지배하려는 당나라에 맞서 싸워 승리한 전쟁과 주요 전투는?",
+        options: [
+          "나당 전쟁 — 매소성·기벌포 전투",
+          "살수 대첩 — 을지문덕 전투",
+          "안시성 싸움 — 양만춘 전투",
+          "귀주 대첩 — 강감찬 전투"
+        ],
+        answer: 0,
+        explain: "신라는 매소성과 기벌포 전투에서 당나라 군대를 크게 물리치고 대동강 이남의 땅을 지켜 내며 삼국 통일을 완성했습니다."
+      },
+      {
+        era: "ancient",
+        eraLabel: "남북국 시대",
+        q: "고구려 유민과 말갈족을 이끌고 대조영이 세웠으며, 전성기 때 '해동성국'이라 불렸던 나라는?",
+        options: ["발해", "후백제", "가야", "동예"],
+        answer: 0,
+        explain: "대조영이 698년에 세운 발해는 고구려의 문화를 계승했고, 선왕 때 크게 번성하여 '바다 동쪽의 융성한 나라'라는 뜻의 해동성국이라 불렸습니다."
+      },
+      {
+        era: "ancient",
+        eraLabel: "삼국 시대",
+        q: "4세기 무렵 백제의 전성기를 이끌며 마한을 정복하고, 중국·왜와 활발히 교류한 왕은?",
+        options: ["근초고왕", "광개토대왕", "진흥왕", "법흥왕"],
+        answer: 0,
+        explain: "근초고왕은 백제의 전성기를 연 왕으로, 평양성 전투에서 고구려의 고국원왕을 전사시키고 요서·산둥·규슈 등지로 진출했습니다."
+      },
+
+      // 고려 시대 (4)
+      {
+        era: "goryeo",
+        eraLabel: "고려 건국",
+        q: "고려 태조 왕건이 호족 세력을 통합하고 왕권을 안정시키기 위해 추진한 정책이 아닌 것은?",
+        options: ["과전법 실시", "호족과의 혼인 정책", "왕씨 성을 내리는 사성 정책", "훈요 10조 남기기"],
+        answer: 0,
+        explain: "과전법은 고려 말 이성계와 신진사대부가 권문세족의 경제 기반을 무너뜨리기 위해 실시한 토지 제도입니다."
+      },
+      {
+        era: "goryeo",
+        eraLabel: "고려 대외 항쟁",
+        q: "몽골의 침입에 맞서 부처의 힘으로 나라를 지키고자 강화도에서 만든 문화유산은?",
+        options: ["팔만대장경", "직지심체요절", "상정고금예문", "삼국유사"],
+        answer: 0,
+        explain: "최씨 무신 정권 시기, 몽골군의 침략을 물리치기 바라는 마음으로 16년에 걸쳐 정교하게 새긴 목판이 바로 팔만대장경입니다."
+      },
+      {
+        era: "goryeo",
+        eraLabel: "고려 말",
+        q: "고려 말 최무선이 화통도감을 설치해 만든 화약 무기를 사용해 왜구를 크게 무찌른 전투는?",
+        options: ["진포 대첩", "황산 대첩", "행주 대첩", "한산도 대첩"],
+        answer: 0,
+        explain: "1380년 진포(금강 하구)에서 최무선이 제작한 함포 등 화약 무기를 이용해 왜구의 배 500여 척을 불태우며 대승을 거두었습니다."
+      },
+      {
+        era: "goryeo",
+        eraLabel: "고려 사회",
+        q: "고려 시대에 현존하는 세계에서 가장 오래된 금속 활자본으로, 유네스코 세계기록유산에 등재된 책은?",
+        options: ["직지심체요절", "삼국사기", "동명왕편", "제왕운기"],
+        answer: 0,
+        explain: "1377년 청주 흥덕사에서 간행된 《직지심체요절》은 구텐베르크의 금속 활자보다 70여 년 앞선 세계 최고(最古)의 금속 활자본입니다."
+      },
+
+      // 조선 시대 (5)
+      {
+        era: "joseon",
+        eraLabel: "조선 전기",
+        q: "조선 태종과 세종 때 의정부의 권한을 줄이고 왕이 직접 6조의 보고를 받아 왕권을 강화한 제도는?",
+        options: ["6조 직계제", "의정부 서사제", "비변사 중심제", "호패법"],
+        answer: 0,
+        explain: "6조 직계제는 6조가 의정부를 거치지 않고 왕에게 직접 업무를 보고하고 명령을 받는 제도로, 왕권을 강하게 만드는 데 쓰였습니다."
+      },
+      {
+        era: "joseon",
+        eraLabel: "조선 문화",
+        q: "세종 대왕이 창제한 훈민정음에 대한 설명으로 옳지 않은 것은?",
+        options: [
+          "한자의 모양을 그대로 본떠 글자를 만들었다.",
+          "사람의 발음 기관을 본떠 자음을 만들었다.",
+          "천(·)·지(ㅡ)·인(ㅣ)을 본떠 모음을 만들었다.",
+          "백성들이 쉽게 글을 배우고 쓰도록 하려는 목적이었다."
+        ],
+        answer: 0,
+        explain: "훈민정음은 한자를 본뜬 것이 아니라 발음 기관과 천지인의 원리를 바탕으로 독창적이고 과학적으로 창제한 문자입니다."
+      },
+      {
+        era: "joseon",
+        eraLabel: "임진왜란",
+        q: "임진왜란 당시 이순신 장군이 학이 날개를 편 모양의 '학익진' 전법으로 일본 수군을 크게 무찌른 해전은?",
+        options: ["한산도 대첩", "명량 해전", "노량 해전", "옥포 해전"],
+        answer: 0,
+        explain: "1592년 한산도 앞바다에서 학익진 전술을 펼쳐 일본 수군에 치명적인 타격을 입혔고, 제해권을 장악하는 데 성공했습니다."
+      },
+      {
+        era: "joseon",
+        eraLabel: "조선 후기 실학",
+        q: "실학자 정약용이 정조의 명으로 수원 화성을 쌓을 때 무거운 돌을 쉽게 들어 올리기 위해 고안한 기구는?",
+        options: ["거중기", "측우기", "자격루", "혼천의"],
+        answer: 0,
+        explain: "정약용은 도르래의 원리를 이용한 거중기를 설계해 수원 화성 공사 기간을 크게 줄이고 백성의 노고를 덜어 주었습니다."
+      },
+      {
+        era: "joseon",
+        eraLabel: "조선 후기 문화",
+        q: "18세기 조선 후기 서민 문화의 발달 모습으로 알맞지 않은 것은?",
+        options: [
+          "양반들만 즐기는 엄숙한 궁중 예술만 발달했다.",
+          "한글 소설(홍길동전, 춘향전 등)이 널리 읽혔다.",
+          "판소리와 탈춤 등 서민들의 감정을 담은 공연이 유행했다.",
+          "김홍도와 신윤복 등이 서민의 일상을 풍속화로 그렸다."
+        ],
+        answer: 0,
+        explain: "조선 후기에는 농업과 상업의 발달로 경제적 여유를 얻은 서민들이 문화의 주체로 떠오르면서 한글 소설, 판소리, 풍속화 등이 크게 유행했습니다."
+      },
+
+      // 개항기·일제강점기·현대 (5)
+      {
+        era: "modern",
+        eraLabel: "개항기",
+        q: "1876년 조선이 일본과 맺은 최초의 근대적 조약이자, 치외법권 등이 포함된 불평등 조약은?",
+        options: ["강화도 조약", "조미 수호 통상 조약", "제물포 조약", "을사늑약"],
+        answer: 0,
+        explain: "1876년 맺어진 강화도 조약(조일 수호 조규)으로 조선은 부산 외 2개 항구를 개항했으나, 해안 측량권과 영사 재판권(치외법권)을 넘겨준 불평등 조약이었습니다."
+      },
+      {
+        era: "modern",
+        eraLabel: "개항기",
+        q: "1894년 전봉준을 중심으로 농민들이 '폭정을 없애고 백성을 구하자(제폭구민)'며 일으킨 반봉건·반외세 운동은?",
+        options: ["동학 농민 운동", "임오군란", "갑신정변", "만민 공동회"],
+        answer: 0,
+        explain: "고부 군수 조병갑의 횡포에 맞서 시작된 동학 농민 운동은 탐관오리 숙청과 외세 배격을 외치며 전국으로 번졌고, 이후 갑오개혁에 큰 영향을 주었습니다."
+      },
+      {
+        era: "modern",
+        eraLabel: "일제강점기",
+        q: "1919년 3·1 운동의 영향으로 중국 상하이에 수립된 대한민국 최초의 민주 공화정 정부는?",
+        options: ["대한민국 임시정부", "신간회", "독립협회", "조선건국준비위원회"],
+        answer: 0,
+        explain: "3·1 운동 이후 독립운동의 구심점이 필요해지자 1919년 4월 중국 상하이에 민주 공화제를 채택한 대한민국 임시정부가 수립되었습니다."
+      },
+      {
+        era: "modern",
+        eraLabel: "일제강점기",
+        q: "1920년 6월 홍범도 장군이 이끄는 대한독립군 연합 부대가 일본군을 크게 무찌른, 독립군 최초의 대규모 승전은?",
+        options: ["봉오동 전투", "쌍성보 전투", "보천보 전투", "대전자령 전투"],
+        answer: 0,
+        explain: "홍범도 장군 등이 지휘한 독립군 연합 부대가 만주 봉오동 골짜기로 일본군을 유인해 대승을 거두며 독립군의 사기를 크게 높였습니다."
+      },
+      {
+        era: "modern",
+        eraLabel: "현대사",
+        q: "1960년 3·15 부정 선거에 항거하여 학생과 시민이 일어나 독재 정권을 무너뜨린 민주주의 운동은?",
+        options: ["4·19 혁명", "5·18 민주화 운동", "6월 민주 항쟁", "6·3 시위"],
+        answer: 0,
+        explain: "1960년 4·19 혁명으로 이승만 대통령이 하야하고, 국민이 민주주의의 주인임을 보여 준 한국 현대사의 중요한 전환점이 되었습니다."
+      }
+    ];
+
+    let selectedEra = "all";
+    let currentQuiz = [];
+    let currentIdx = 0;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let wrongItems = [];
+    let answered = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const scorePill = document.getElementById("scorePill");
+
+    const eraGrid = document.getElementById("eraGrid");
+    const startBtn = document.getElementById("startBtn");
+    const eraTag = document.getElementById("eraTag");
+    const comboTag = document.getElementById("comboTag");
+    const qCounter = document.getElementById("qCounter");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const optionsWrap = document.getElementById("optionsWrap");
+    const explainBox = document.getElementById("explainBox");
+    const explainStatus = document.getElementById("explainStatus");
+    const explainText = document.getElementById("explainText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    eraGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".era-btn");
+      if (!btn) return;
+      document.querySelectorAll(".era-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedEra = btn.dataset.era;
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(target) {
+      [startScreen, quizScreen, resultScreen].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    function startQuiz() {
+      const pool = selectedEra === "all"
+        ? shuffle(QUIZ_BANK).slice(0, 10)
+        : shuffle(QUIZ_BANK.filter((item) => item.era === selectedEra));
+
+      currentQuiz = pool.map((item) => {
+        const indexed = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.answer
+        }));
+        const shuffledOpts = shuffle(indexed);
+        return {
+          ...item,
+          shuffledOptions: shuffledOpts.map((o) => o.text),
+          correctIdx: shuffledOpts.findIndex((o) => o.isCorrect)
+        };
+      });
+
+      currentIdx = 0;
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      wrongItems = [];
+      scorePill.style.display = "block";
+      scorePill.textContent = "0점";
+
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = currentQuiz[currentIdx];
+      const total = currentQuiz.length;
+
+      eraTag.textContent = item.eraLabel;
+      qCounter.textContent = `${currentIdx + 1} / ${total}`;
+      comboTag.textContent = combo >= 2 ? `🔥 ${combo}연속 정답!` : "";
+      progressFill.style.width = `${((currentIdx + 1) / total) * 100}%`;
+      questionText.textContent = item.q;
+
+      explainBox.classList.remove("show");
+      nextBtn.style.display = "none";
+      nextBtn.textContent = currentIdx === total - 1 ? "결과 보기" : "다음 문제";
+
+      optionsWrap.innerHTML = "";
+      item.shuffledOptions.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-num">${idx + 1}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => selectOption(idx, btn));
+        optionsWrap.appendChild(btn);
+      });
+    }
+
+    function selectOption(chosenIdx, chosenBtn) {
+      if (answered) return;
+      answered = true;
+
+      const item = currentQuiz[currentIdx];
+      const allBtns = optionsWrap.querySelectorAll(".opt-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const isCorrect = chosenIdx === item.correctIdx;
+      const pointPerQ = Math.round(100 / currentQuiz.length);
+
+      if (isCorrect) {
+        chosenBtn.classList.add("correct");
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        score = Math.min(100, score + pointPerQ);
+        explainStatus.textContent = "⭕ 정답입니다!";
+        explainStatus.className = "explain-status ok";
+      } else {
+        chosenBtn.classList.add("wrong");
+        allBtns[item.correctIdx].classList.add("correct");
+        combo = 0;
+        explainStatus.textContent = "❌ 아쉬워요! 정답을 확인해 보세요.";
+        explainStatus.className = "explain-status bad";
+        wrongItems.push({
+          q: item.q,
+          correctAnswer: item.shuffledOptions[item.correctIdx],
+          explain: item.explain
+        });
+      }
+
+      if (currentIdx === currentQuiz.length - 1 && wrongItems.length === 0) {
+        score = 100;
+      }
+
+      scorePill.textContent = `${score}점`;
+      comboTag.textContent = combo >= 2 ? `🔥 ${combo}연속 정답!` : "";
+      explainText.textContent = item.explain;
+      explainBox.classList.add("show");
+      nextBtn.style.display = "block";
+    }
+
+    function showResult() {
+      showScreen(resultScreen);
+      const total = currentQuiz.length;
+      const correctCount = total - wrongItems.length;
+
+      let badge = "🌱";
+      let rank = "한국사 새싹 탐험가";
+      let msg = "틀린 문제 해설을 한 번 더 읽어 보면 금방 실력이 늘어요!";
+
+      if (score === 100) {
+        badge = "👑";
+        rank = "조선의 명예 사관 · 만점!";
+        msg = "모든 시대를 꿰뚫고 계시네요. 정말 대단합니다!";
+      } else if (score >= 80) {
+        badge = "🏆";
+        rank = "집현전 우수 학자";
+        msg = "핵심 흐름을 탄탄하게 잘 잡고 있어요!";
+      } else if (score >= 60) {
+        badge = "📜";
+        rank = "성실한 역사 나그네";
+        msg = "절반 이상 맞혔어요. 틀린 문제만 콕 짚어 복습해 볼까요?";
+      }
+
+      document.getElementById("resultBadge").textContent = badge;
+      document.getElementById("resultRank").textContent = rank;
+      document.getElementById("resultScore").textContent = `${score}점`;
+      document.getElementById("resultMsg").textContent = msg;
+      document.getElementById("statCorrect").textContent = `${correctCount}개`;
+      document.getElementById("statWrong").textContent = `${wrongItems.length}개`;
+      document.getElementById("statCombo").textContent = `${maxCombo}연속`;
+
+      const wrongList = document.getElementById("wrongList");
+      if (wrongItems.length > 0) {
+        wrongList.innerHTML = `<div class="section-label">📌 다시 볼 오답 노트 (${wrongItems.length}문제)</div>` +
+          wrongItems.map((w) => `
+            <div class="wrong-item">
+              <div class="wrong-q">Q. ${w.q}</div>
+              <div class="wrong-a">정답: ${w.correctAnswer}</div>
+              <div class="wrong-exp">${w.explain}</div>
+            </div>
+          `).join("");
+      } else {
+        wrongList.innerHTML = "";
+      }
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", () => {
+      if (currentIdx < currentQuiz.length - 1) {
+        currentIdx += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+    document.getElementById("retryBtn").addEventListener("click", startQuiz);
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      scorePill.style.display = "none";
+      showScreen(startScreen);
+    });
+  </script>
+</body>
+</html>
