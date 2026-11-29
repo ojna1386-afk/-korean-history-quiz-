@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>도전! 한국사 퀴즈 탐험</title>
+  <meta property="og:title" content="도전! 한국사 퀴즈 탐험" />
+  <meta property="og:description" content="선사시대부터 근현대까지! 중학생 눈높이 핵심 한국사 20제 퀴즈 게임" />
+  <meta property="og:type" content="website" />
   <style>
     :root {
       --bg: #f6f2e9;
@@ -667,10 +670,10 @@
       {
         era: "joseon",
         eraLabel: "조선 전기",
-        q: "조선 태종과 세종 때 의정부의 권한을 줄이고 왕이 직접 6조의 보고를 받아 왕권을 강화한 제도는?",
+        q: "조선 태종과 세조 때 의정부의 권한을 줄이고 왕이 직접 6조의 보고를 받아 왕권을 강화한 제도는?",
         options: ["6조 직계제", "의정부 서사제", "비변사 중심제", "호패법"],
         answer: 0,
-        explain: "6조 직계제는 6조가 의정부를 거치지 않고 왕에게 직접 업무를 보고하고 명령을 받는 제도로, 왕권을 강하게 만드는 데 쓰였습니다."
+        explain: "6조 직계제는 6조가 의정부를 거치지 않고 왕에게 직접 업무를 보고하고 명령을 받는 제도로, 태종과 세조가 왕권을 강화하기 위해 실시했습니다. (세종은 의정부 서사제를 실시했어요.)"
       },
       {
         era: "joseon",
@@ -762,6 +765,7 @@
     let currentQuiz = [];
     let currentIdx = 0;
     let score = 0;
+    let correctCount = 0;
     let combo = 0;
     let maxCombo = 0;
     let wrongItems = [];
@@ -827,6 +831,7 @@
 
       currentIdx = 0;
       score = 0;
+      correctCount = 0;
       combo = 0;
       maxCombo = 0;
       wrongItems = [];
@@ -871,13 +876,12 @@
       allBtns.forEach((b) => (b.disabled = true));
 
       const isCorrect = chosenIdx === item.correctIdx;
-      const pointPerQ = Math.round(100 / currentQuiz.length);
 
       if (isCorrect) {
         chosenBtn.classList.add("correct");
+        correctCount += 1;
         combo += 1;
         if (combo > maxCombo) maxCombo = combo;
-        score = Math.min(100, score + pointPerQ);
         explainStatus.textContent = "⭕ 정답입니다!";
         explainStatus.className = "explain-status ok";
       } else {
@@ -893,9 +897,7 @@
         });
       }
 
-      if (currentIdx === currentQuiz.length - 1 && wrongItems.length === 0) {
-        score = 100;
-      }
+      score = Math.round((correctCount / currentQuiz.length) * 100);
 
       scorePill.textContent = `${score}점`;
       comboTag.textContent = combo >= 2 ? `🔥 ${combo}연속 정답!` : "";
