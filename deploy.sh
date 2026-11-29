@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # 한국사 퀴즈 페이지를 GitHub Pages로 배포한다.
-# 전제: ojna1386-afk 계정에 빈 공개 저장소 korean-history-quiz 가 이미 존재해야 한다.
+# 전제: ojna1386-afk 계정에 공개 저장소 -korean-history-quiz- 가 이미 존재해야 한다.
 #       (Pickle의 GitHub App에는 Administration 권한이 없어 저장소 생성이 불가)
 set -u
 OWNER=ojna1386-afk
-REPO=korean-history-quiz
+REPO=-korean-history-quiz-
 REMOTE="https://github.com/$OWNER/$REPO.git"
 
 git remote remove origin 2>/dev/null
